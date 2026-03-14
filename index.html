@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khayelisha Market</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <nav class="bg-blue-700 text-white p-6 shadow-lg text-center">
+        <h1 class="text-3xl font-bold">Khayelisha Market</h1>
+        <p class="text-blue-100">Fast snacks, delivered to your room.</p>
+    </nav>
+
+    <div id="itemsGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4 p-4"></div>
+
+    <div class="text-center mt-10">
+        <button onclick="viewAdmin()" class="text-gray-400 hover:text-gray-600 text-xs">Admin Access</button>
+    </div>
+
+    <script>
+        const SCRIPT_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
+
+        // Load Items
+        async function loadItems() {
+            const res = await fetch(`${SCRIPT_URL}?sheet=items`);
+            const items = await res.json();
+            document.getElementById('itemsGrid').innerHTML = items.map(item => `
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                    <img src="${item.image}" class="w-full h-32 object-cover rounded-lg">
+                    <h2 class="font-bold mt-2">${item.name}</h2>
+                    <p class="text-blue-600 font-bold">R${item.price}</p>
+                    <button onclick="placeOrder('${item.name}', ${item.price})" class="w-full bg-blue-700 text-white py-2 rounded-lg mt-2">Order</button>
+                </div>
+            `).join('');
+        }
+
+        // Place Order
+        async function placeOrder(name, price) {
+            const room = prompt("Enter your room number:");
+            if (!room) return;
+            const order = { id: Date.now(), items: name, roomNumber: room, total: price, timestamp: new Date().toLocaleString() };
+            await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(order) });
+            alert("Order sent to kitchen!");
+        }
+
+        // Admin Function
+        async function viewAdmin() {
+            const pass = prompt("Admin Password:");
+            if (pass !== "Nkazzzi27$") return;
+            const res = await fetch(`${SCRIPT_URL}?sheet=orders`);
+            const orders = await res.json();
+            alert("Latest Orders:\n" + orders.map(o => `${o.roomNumber}: ${o.items}`).join('\n'));
+        }
+
+        loadItems();
+    </script>
+</body>
+</html>
